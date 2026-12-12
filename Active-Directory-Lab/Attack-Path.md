@@ -177,6 +177,48 @@ Evidence/Screenshots/04-LDAP-Enumeration/
 
 ### 5.3 Username Enumeration
 
+## Objective
+
+Identify valid domain accounts using the usernames collected during LDAP enumeration.
+
+## Tool Used
+
+Kerbrute
+
+Methodology
+
+After collecting domain usernames through LDAP enumeration, I used Kerbrute to validate which usernames existed in the domain.
+
+## The command used was:
+~~~
+kerbrute userenum -d lab.local --dc 192.168.1.204 users.txt > Validusers.txt
+~~~
+userenum: Performs username enumeration.
+
+-d lab.local: Specifies the target domain.
+
+--dc 192.168.1.204: Specifies the Domain Controller.
+
+users.txt: Supplies the list of usernames obtained during LDAP enumeration.
+
+> Validusers.txt: Redirects the results into a file for later use.
+
+## Findings:
+
+Kerbrute was used to identify valid domain usernames from the collected username list.
+
+The resulting username list was retained for subsequent authentication testing, including SMB password-spraying attempts.
+
+## Security Implications
+
+Username enumeration can help an attacker identify valid domain accounts, reducing uncertainty during subsequent authentication attacks.
+
+## Evidence:
+
+Evidence/Command-Output/05-kerbrute-valid-users.txt
+
+Evidence/Screenshots/05-Account-Enumeration/
+
 ### 5.4 Password Spraying
 
 ### 5.5 AS-REP Roasting
