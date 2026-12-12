@@ -1,3 +1,0 @@
-dn: CN=DnsAdmins,CN=Users,DC=lab,DC=local
-member: CN=Gwendolyn Phedra,CN=Users,DC=lab,DC=local
-

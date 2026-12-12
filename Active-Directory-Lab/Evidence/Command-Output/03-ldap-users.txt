@@ -1,319 +1,432 @@
+# extended LDIF
+#
+# LDAPv3
+# base <DC=lab,DC=local> with scope subtree
+# filter: (objectClass=person)
+# requesting: sAMAccountName 
+#
+
+# Guest, Users, lab.local
 dn: CN=Guest,CN=Users,DC=lab,DC=local
-description: Built-in account for guest access to the computer/domain
 sAMAccountName: Guest
 
+# Dulciana Dana, Users, lab.local
 dn: CN=Dulciana Dana,CN=Users,DC=lab,DC=local
 sAMAccountName: dulciana.dana
 
+# Elisabet Desirae, Users, lab.local
 dn: CN=Elisabet Desirae,CN=Users,DC=lab,DC=local
-description: New user generated password: //QNmQ:
 sAMAccountName: elisabet.desirae
 
+# Missy Joelly, Users, lab.local
 dn: CN=Missy Joelly,CN=Users,DC=lab,DC=local
 sAMAccountName: missy.joelly
 
+# Doralin Gwen, Users, lab.local
 dn: CN=Doralin Gwen,CN=Users,DC=lab,DC=local
 sAMAccountName: doralin.gwen
 
+# Ashlen Gloria, Users, lab.local
 dn: CN=Ashlen Gloria,CN=Users,DC=lab,DC=local
 sAMAccountName: ashlen.gloria
 
+# Evanne Janetta, Users, lab.local
 dn: CN=Evanne Janetta,CN=Users,DC=lab,DC=local
 sAMAccountName: evanne.janetta
 
+# Janna Lizbeth, Users, lab.local
 dn: CN=Janna Lizbeth,CN=Users,DC=lab,DC=local
-description: Company default password(Reset ASAP)
 sAMAccountName: janna.lizbeth
 
+# Shirlene Orsola, Users, lab.local
 dn: CN=Shirlene Orsola,CN=Users,DC=lab,DC=local
 sAMAccountName: shirlene.orsola
 
+# Leonerd Gaylene, Users, lab.local
 dn: CN=Leonerd Gaylene,CN=Users,DC=lab,DC=local
 sAMAccountName: leonerd.gaylene
 
+# Kaile Georgianna, Users, lab.local
 dn: CN=Kaile Georgianna,CN=Users,DC=lab,DC=local
 sAMAccountName: kaile.georgianna
 
+# Killian Bernita, Users, lab.local
 dn: CN=Killian Bernita,CN=Users,DC=lab,DC=local
 sAMAccountName: killian.bernita
 
+# Janey Lyndsey, Users, lab.local
 dn: CN=Janey Lyndsey,CN=Users,DC=lab,DC=local
 sAMAccountName: janey.lyndsey
 
+# Lil Allis, Users, lab.local
 dn: CN=Lil Allis,CN=Users,DC=lab,DC=local
 sAMAccountName: lil.allis
 
+# Henryetta Marijo, Users, lab.local
 dn: CN=Henryetta Marijo,CN=Users,DC=lab,DC=local
 sAMAccountName: henryetta.marijo
 
+# Fancy Michell, Users, lab.local
 dn: CN=Fancy Michell,CN=Users,DC=lab,DC=local
 sAMAccountName: fancy.michell
 
+# Janey Martica, Users, lab.local
 dn: CN=Janey Martica,CN=Users,DC=lab,DC=local
 sAMAccountName: janey.martica
 
+# Kali Mirabel, Users, lab.local
 dn: CN=Kali Mirabel,CN=Users,DC=lab,DC=local
 sAMAccountName: kali.mirabel
 
+# Joyann Merrill, Users, lab.local
 dn: CN=Joyann Merrill,CN=Users,DC=lab,DC=local
 sAMAccountName: joyann.merrill
 
+# Natalina Celia, Users, lab.local
 dn: CN=Natalina Celia,CN=Users,DC=lab,DC=local
 sAMAccountName: natalina.celia
 
+# Hana Sophi, Users, lab.local
 dn: CN=Hana Sophi,CN=Users,DC=lab,DC=local
 sAMAccountName: hana.sophi
 
+# Leshia Jessie, Users, lab.local
 dn: CN=Leshia Jessie,CN=Users,DC=lab,DC=local
-description: Company default password(Reset ASAP)
 sAMAccountName: leshia.jessie
 
+# Alexis Nicola, Users, lab.local
 dn: CN=Alexis Nicola,CN=Users,DC=lab,DC=local
 sAMAccountName: alexis.nicola
 
+# Glynis Netti, Users, lab.local
 dn: CN=Glynis Netti,CN=Users,DC=lab,DC=local
 sAMAccountName: glynis.netti
 
+# Darby Lenee, Users, lab.local
 dn: CN=Darby Lenee,CN=Users,DC=lab,DC=local
 sAMAccountName: darby.lenee
 
+# Krissie Ree, Users, lab.local
 dn: CN=Krissie Ree,CN=Users,DC=lab,DC=local
 sAMAccountName: krissie.ree
 
+# Jessa Dorisa, Users, lab.local
 dn: CN=Jessa Dorisa,CN=Users,DC=lab,DC=local
 sAMAccountName: jessa.dorisa
 
+# Dorice Pegeen, Users, lab.local
 dn: CN=Dorice Pegeen,CN=Users,DC=lab,DC=local
 sAMAccountName: dorice.pegeen
 
+# Sigrid Julianna, Users, lab.local
 dn: CN=Sigrid Julianna,CN=Users,DC=lab,DC=local
-description: Company default password(Reset ASAP)
 sAMAccountName: sigrid.julianna
 
+# Nikolia Rica, Users, lab.local
 dn: CN=Nikolia Rica,CN=Users,DC=lab,DC=local
 sAMAccountName: nikolia.rica
 
+# Starlene Salomi, Users, lab.local
 dn: CN=Starlene Salomi,CN=Users,DC=lab,DC=local
 sAMAccountName: starlene.salomi
 
+# Rosene Beth, Users, lab.local
 dn: CN=Rosene Beth,CN=Users,DC=lab,DC=local
-description: New user generated password: =}zxyib
 sAMAccountName: rosene.beth
 
+# Kaela Brynna, Users, lab.local
 dn: CN=Kaela Brynna,CN=Users,DC=lab,DC=local
 sAMAccountName: kaela.brynna
 
+# Christa Sharron, Users, lab.local
 dn: CN=Christa Sharron,CN=Users,DC=lab,DC=local
 sAMAccountName: christa.sharron
 
+# Leda Oralie, Users, lab.local
 dn: CN=Leda Oralie,CN=Users,DC=lab,DC=local
 sAMAccountName: leda.oralie
 
+# Sharla Bernardine, Users, lab.local
 dn: CN=Sharla Bernardine,CN=Users,DC=lab,DC=local
 sAMAccountName: sharla.bernardine
 
+# Karon Paolina, Users, lab.local
 dn: CN=Karon Paolina,CN=Users,DC=lab,DC=local
 sAMAccountName: karon.paolina
 
+# Kirk Roanne, Users, lab.local
 dn: CN=Kirk Roanne,CN=Users,DC=lab,DC=local
 sAMAccountName: kirk.roanne
 
+# Lazarus Hortense, Users, lab.local
 dn: CN=Lazarus Hortense,CN=Users,DC=lab,DC=local
 sAMAccountName: lazarus.hortense
 
+# Sheelah Coral, Users, lab.local
 dn: CN=Sheelah Coral,CN=Users,DC=lab,DC=local
 sAMAccountName: sheelah.coral
 
+# Jessika Perry, Users, lab.local
 dn: CN=Jessika Perry,CN=Users,DC=lab,DC=local
 sAMAccountName: jessika.perry
 
+# Fionna Adriana, Users, lab.local
 dn: CN=Fionna Adriana,CN=Users,DC=lab,DC=local
 sAMAccountName: fionna.adriana
 
+# Nichole Danielle, Users, lab.local
 dn: CN=Nichole Danielle,CN=Users,DC=lab,DC=local
 sAMAccountName: nichole.danielle
 
+# Orelle Annalee, Users, lab.local
 dn: CN=Orelle Annalee,CN=Users,DC=lab,DC=local
 sAMAccountName: orelle.annalee
 
+# Allison Alexis, Users, lab.local
 dn: CN=Allison Alexis,CN=Users,DC=lab,DC=local
 sAMAccountName: allison.alexis
 
+# Florette Kare, Users, lab.local
 dn: CN=Florette Kare,CN=Users,DC=lab,DC=local
 sAMAccountName: florette.kare
 
+# Sheryl Gilda, Users, lab.local
 dn: CN=Sheryl Gilda,CN=Users,DC=lab,DC=local
 sAMAccountName: sheryl.gilda
 
+# Pavia Riannon, Users, lab.local
 dn: CN=Pavia Riannon,CN=Users,DC=lab,DC=local
 sAMAccountName: pavia.riannon
 
+# Kenton Jo-Anne, Users, lab.local
 dn: CN=Kenton Jo-Anne,CN=Users,DC=lab,DC=local
 sAMAccountName: kenton.jo-anne
 
+# Rosette Mavra, Users, lab.local
 dn: CN=Rosette Mavra,CN=Users,DC=lab,DC=local
 sAMAccountName: rosette.mavra
 
+# Analise Lari, Users, lab.local
 dn: CN=Analise Lari,CN=Users,DC=lab,DC=local
-description: New user generated password: ;z:Kl=V
 sAMAccountName: analise.lari
 
+# Leelah Dorothy, Users, lab.local
 dn: CN=Leelah Dorothy,CN=Users,DC=lab,DC=local
 sAMAccountName: leelah.dorothy
 
+# Lora Bride, Users, lab.local
 dn: CN=Lora Bride,CN=Users,DC=lab,DC=local
 sAMAccountName: lora.bride
 
+# Mariann Justine, Users, lab.local
 dn: CN=Mariann Justine,CN=Users,DC=lab,DC=local
 sAMAccountName: mariann.justine
 
+# Adeline Leighton, Users, lab.local
 dn: CN=Adeline Leighton,CN=Users,DC=lab,DC=local
 sAMAccountName: adeline.leighton
 
+# Rivalee Hannah, Users, lab.local
 dn: CN=Rivalee Hannah,CN=Users,DC=lab,DC=local
 sAMAccountName: rivalee.hannah
 
+# Fianna Louella, Users, lab.local
 dn: CN=Fianna Louella,CN=Users,DC=lab,DC=local
 sAMAccountName: fianna.louella
 
+# Loraine Kirby, Users, lab.local
 dn: CN=Loraine Kirby,CN=Users,DC=lab,DC=local
 sAMAccountName: loraine.kirby
 
+# Noel Krishna, Users, lab.local
 dn: CN=Noel Krishna,CN=Users,DC=lab,DC=local
 sAMAccountName: noel.krishna
 
+# Rubi Jasmina, Users, lab.local
 dn: CN=Rubi Jasmina,CN=Users,DC=lab,DC=local
 sAMAccountName: rubi.jasmina
 
+# Jacquette Jacklyn, Users, lab.local
 dn: CN=Jacquette Jacklyn,CN=Users,DC=lab,DC=local
 sAMAccountName: jacquette.jacklyn
 
+# Courtnay Barbi, Users, lab.local
 dn: CN=Courtnay Barbi,CN=Users,DC=lab,DC=local
 sAMAccountName: courtnay.barbi
 
+# Kylie Lewiss, Users, lab.local
 dn: CN=Kylie Lewiss,CN=Users,DC=lab,DC=local
 sAMAccountName: kylie.lewiss
 
+# Binni Kirbie, Users, lab.local
 dn: CN=Binni Kirbie,CN=Users,DC=lab,DC=local
 sAMAccountName: binni.kirbie
 
+# Isabelita Bel, Users, lab.local
 dn: CN=Isabelita Bel,CN=Users,DC=lab,DC=local
 sAMAccountName: isabelita.bel
 
+# Melamie Roselia, Users, lab.local
 dn: CN=Melamie Roselia,CN=Users,DC=lab,DC=local
 sAMAccountName: melamie.roselia
 
+# Madonna Sibylle, Users, lab.local
 dn: CN=Madonna Sibylle,CN=Users,DC=lab,DC=local
 sAMAccountName: madonna.sibylle
 
+# Ricca Giustina, Users, lab.local
 dn: CN=Ricca Giustina,CN=Users,DC=lab,DC=local
 sAMAccountName: ricca.giustina
 
+# Jacinda Darcy, Users, lab.local
 dn: CN=Jacinda Darcy,CN=Users,DC=lab,DC=local
 sAMAccountName: jacinda.darcy
 
+# Eulalie Hannie, Users, lab.local
 dn: CN=Eulalie Hannie,CN=Users,DC=lab,DC=local
 sAMAccountName: eulalie.hannie
 
+# Shani Mae, Users, lab.local
 dn: CN=Shani Mae,CN=Users,DC=lab,DC=local
 sAMAccountName: shani.mae
 
+# Hali Kenna, Users, lab.local
 dn: CN=Hali Kenna,CN=Users,DC=lab,DC=local
 sAMAccountName: hali.kenna
 
+# Gale Katrinka, Users, lab.local
 dn: CN=Gale Katrinka,CN=Users,DC=lab,DC=local
 sAMAccountName: gale.katrinka
 
+# Moria Malvina, Users, lab.local
 dn: CN=Moria Malvina,CN=Users,DC=lab,DC=local
 sAMAccountName: moria.malvina
 
+# Jeniece Nance, Users, lab.local
 dn: CN=Jeniece Nance,CN=Users,DC=lab,DC=local
-description: New user generated password: :n&z;)g
 sAMAccountName: jeniece.nance
 
+# Pru Les, Users, lab.local
 dn: CN=Pru Les,CN=Users,DC=lab,DC=local
 sAMAccountName: pru.les
 
+# Levy Mercie, Users, lab.local
 dn: CN=Levy Mercie,CN=Users,DC=lab,DC=local
 sAMAccountName: levy.mercie
 
+# Annice Madonna, Users, lab.local
 dn: CN=Annice Madonna,CN=Users,DC=lab,DC=local
 sAMAccountName: annice.madonna
 
+# Lazar Aline, Users, lab.local
 dn: CN=Lazar Aline,CN=Users,DC=lab,DC=local
 sAMAccountName: lazar.aline
 
+# Jacinta Genovera, Users, lab.local
 dn: CN=Jacinta Genovera,CN=Users,DC=lab,DC=local
 sAMAccountName: jacinta.genovera
 
+# Charo Cybil, Users, lab.local
 dn: CN=Charo Cybil,CN=Users,DC=lab,DC=local
 sAMAccountName: charo.cybil
 
+# Maure Hyacinthe, Users, lab.local
 dn: CN=Maure Hyacinthe,CN=Users,DC=lab,DC=local
 sAMAccountName: maure.hyacinthe
 
+# Lulu Bamby, Users, lab.local
 dn: CN=Lulu Bamby,CN=Users,DC=lab,DC=local
 sAMAccountName: lulu.bamby
 
+# Loy Sherline, Users, lab.local
 dn: CN=Loy Sherline,CN=Users,DC=lab,DC=local
 sAMAccountName: loy.sherline
 
+# Ronda Jerrilyn, Users, lab.local
 dn: CN=Ronda Jerrilyn,CN=Users,DC=lab,DC=local
 sAMAccountName: ronda.jerrilyn
 
+# Leonore Gertruda, Users, lab.local
 dn: CN=Leonore Gertruda,CN=Users,DC=lab,DC=local
 sAMAccountName: leonore.gertruda
 
+# Jessalin Gwyn, Users, lab.local
 dn: CN=Jessalin Gwyn,CN=Users,DC=lab,DC=local
-description: Company default password(Reset ASAP)
 sAMAccountName: jessalin.gwyn
 
+# Goldy Kial, Users, lab.local
 dn: CN=Goldy Kial,CN=Users,DC=lab,DC=local
 sAMAccountName: goldy.kial
 
+# Roshelle Dominique, Users, lab.local
 dn: CN=Roshelle Dominique,CN=Users,DC=lab,DC=local
 sAMAccountName: roshelle.dominique
 
+# Rochelle Arleen, Users, lab.local
 dn: CN=Rochelle Arleen,CN=Users,DC=lab,DC=local
 sAMAccountName: rochelle.arleen
 
+# Lira Fredi, Users, lab.local
 dn: CN=Lira Fredi,CN=Users,DC=lab,DC=local
 sAMAccountName: lira.fredi
 
+# Kit Goldi, Users, lab.local
 dn: CN=Kit Goldi,CN=Users,DC=lab,DC=local
 sAMAccountName: kit.goldi
 
+# Haley Jessamyn, Users, lab.local
 dn: CN=Haley Jessamyn,CN=Users,DC=lab,DC=local
 sAMAccountName: haley.jessamyn
 
+# Bernardine Carie, Users, lab.local
 dn: CN=Bernardine Carie,CN=Users,DC=lab,DC=local
 sAMAccountName: bernardine.carie
 
+# Aleda Stevana, Users, lab.local
 dn: CN=Aleda Stevana,CN=Users,DC=lab,DC=local
 sAMAccountName: aleda.stevana
 
+# mssql_svc, Users, lab.local
 dn: CN=mssql_svc,CN=Users,DC=lab,DC=local
 sAMAccountName: mssql_svc
 
+# http_svc, Users, lab.local
 dn: CN=http_svc,CN=Users,DC=lab,DC=local
 sAMAccountName: http_svc
 
+# exchange_svc, Users, lab.local
 dn: CN=exchange_svc,CN=Users,DC=lab,DC=local
 sAMAccountName: exchange_svc
 
+# Gwendolyn Phedra, Users, lab.local
 dn: CN=Gwendolyn Phedra,CN=Users,DC=lab,DC=local
-description: DNS Admin
 sAMAccountName: gwendolyn.phedra
 
+# Hortense Rachele, Users, lab.local
 dn: CN=Hortense Rachele,CN=Users,DC=lab,DC=local
 sAMAccountName: hortense.rachele
 
+# Aubrie Laurena, Users, lab.local
 dn: CN=Aubrie Laurena,CN=Users,DC=lab,DC=local
 sAMAccountName: aubrie.laurena
 
+# Arly Petronille, Users, lab.local
 dn: CN=Arly Petronille,CN=Users,DC=lab,DC=local
 sAMAccountName: arly.petronille
 
+# search reference
+ref: ldap://ForestDnsZones.lab.local/DC=ForestDnsZones,DC=lab,DC=local
 
+# search reference
+ref: ldap://DomainDnsZones.lab.local/DC=DomainDnsZones,DC=lab,DC=local
 
+# search reference
+ref: ldap://lab.local/CN=Configuration,DC=lab,DC=local
 
+# search result
+search: 2
+result: 0 Success
+
+# numResponses: 106
+# numEntries: 102
+# numReferences: 3
