@@ -129,30 +129,27 @@ ldapsearch
 ## Methodology
 
 I began by performing an anonymous LDAP query to identify the Base Distinguished Name (Base DN) of the directory.
-
+~~~
 ldapsearch -x -H ldap://192.168.1.204 -s base
-
+~~~
 After identifying the domain naming context (DC=lab,DC=local), I queried Active Directory to retrieve domain account names.
-
+~~~
 ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" "(objectClass=person)" sAMAccountName
-
+~~~
 I then extracted the account names into a separate file for further enumeration.
-
+~~~
 ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" "(objectClass=person)" sAMAccountName | awk '/^sAMAccountName:/ {print $2}' > users.txt
-
+~~~
 Finally, I investigated account descriptions to identify additional information exposed through the directory.
-
+~~~
 ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" | grep -i description
+~~~
+## Findings:
 
-Findings
-
-Successfully identified the domain naming context through an anonymous LDAP query.
-
-Retrieved domain account names from Active Directory.
-
-Discovered additional usernames and password-related information in account descriptions.
-
-Identified domain-related notes that provided further information about the environment.
+- Successfully identified the domain naming context through an anonymous LDAP query.
+- Retrieved domain account names from Active Directory.
+- Discovered additional usernames and password-related information in account descriptions.
+- Identified domain-related notes that provided further information about the environment.
 
 Collected information that was later used during SMB password-spraying attempts.
 
@@ -164,7 +161,7 @@ Anonymous LDAP access exposed information about domain accounts and their descri
 
 Storing password-related information in account descriptions can expose credentials to unauthorized users who can query those attributes.
 
-Evidence
+## Evidence
 
 Command Output:
 
@@ -174,7 +171,7 @@ Evidence/Command-Output/03-ldap-users.txt
 
 Evidence/Command-Output/04-ldap-descriptions.txt
 
-Screenshots:
+## Screenshots:
 
 Evidence/Screenshots/04-LDAP-Enumeration/
 
