@@ -36,7 +36,7 @@ The project also explores the security impact of these vulnerabilities and the m
 - Kerbrute
 - NetExec
 - Impacket
-- Evil-Winrm
+- Evil-WinRM
 - Hashcat
 - BloodHound
 - SharpHound
@@ -63,7 +63,7 @@ I used nmap to scan Domain Controller and to identify accessible ports and runni
 
 The command used was:
 ```bash
-nmap -sS -sV -sC -T4 192.168.1.204
+nmap -sS -sV -sC -T4 -oN 01-domain-controller.nmap.txt 192.168.1.204
 ```
 - `-sS`: Performs a TCP SYN scan. Nmap sends SYN packets to identify open ports without completing the full TCP three-way handshake.
 - `-sC`: Runs Nmap's default scripts against discovered ports.
@@ -86,7 +86,7 @@ One of the identified open ports was:
 |464 |Kerberos Password |Kerberos Password service accessible  |
 |593 |RPC over HTTP|RPC over HTTP service accessible  |
 |636 |LDAPs  |TCP connection reported as wrapped  |
-|3628 |Global Catalog LDAP |Active Directory Global Catalog accessible  |
+|3268 |Global Catalog LDAP |Active Directory Global Catalog accessible  |
 |3269  |Global Catalog LDAPs  |TCP connection reported as wrapped  |
 |5985  |WinRM  |Windows Remote Management service accessible  |
 
@@ -118,38 +118,65 @@ Evidence/Command-Output/01-domain-controller.nmap.txt
 
 ### 5.2 LDAP Enumeration
 
-## Objective: Identify domain accounts and investigate information exposed through LDAP.
+## Objective
 
-Tool: ldapsearch
+Identify domain accounts and investigate information exposed through anonymous LDAP queries.
 
-Methodology:
-- Queried Active Directory using an anonymous LDAP bind.
-- Retrieved account names (sAMAccountName) and descriptions.
-- Identified 102 account-name entries.
-- Noticed an account description referencing DNS administration.
-- Investigated the DnsAdmins group to verify actual group membership.
+## Tool Used
 
-Findings:
+ldapsearch
 
-Account-name entries returned: 102.
+## Methodology
 
-Identified an account description referencing DNS administration.
+I began by performing an anonymous LDAP query to identify the Base Distinguished Name (Base DN) of the directory.
 
-Confirmed that Gwendolyn Phedra is a member of the DnsAdmins group through an LDAP membership query.
+ldapsearch -x -H ldap://192.168.1.204 -s base
 
-Anonymous LDAP enumeration exposed account names, descriptions, and group membership information.
+After identifying the domain naming context (DC=lab,DC=local), I queried Active Directory to retrieve domain account names.
 
-Evidence:
+ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" "(objectClass=person)" sAMAccountName
 
-Evidence/Command-Output/02-ldap-users.txt
+I then extracted the account names into a separate file for further enumeration.
 
-Evidence/Command-Output/03-dnsadmins-members.txt
+ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" "(objectClass=person)" sAMAccountName | awk '/^sAMAccountName:/ {print $2}' > users.txt
+
+Finally, I investigated account descriptions to identify additional information exposed through the directory.
+
+ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" | grep -i description
+
+Findings
+
+Successfully identified the domain naming context through an anonymous LDAP query.
+
+Retrieved domain account names from Active Directory.
+
+Discovered additional usernames and password-related information in account descriptions.
+
+Identified domain-related notes that provided further information about the environment.
+
+Collected information that was later used during SMB password-spraying attempts.
+
+Actual passwords and sensitive credentials have been excluded from this report.
+
+Security Implications
+
+Anonymous LDAP access exposed information about domain accounts and their descriptions.
+
+Storing password-related information in account descriptions can expose credentials to unauthorized users who can query those attributes.
+
+Evidence
+
+Command Output:
+
+Evidence/Command-Output/02-ldap-base-dn.txt
+
+Evidence/Command-Output/03-ldap-users.txt
+
+Evidence/Command-Output/04-ldap-descriptions.txt
+
+Screenshots:
 
 Evidence/Screenshots/04-LDAP-Enumeration/
-
-Security implications: Anonymous LDAP access exposed information about domain accounts and administrative group membership. 
-DnsAdmins membership is security-sensitive because DNS administration privileges can potentially be abused depending on server configuration and permissions. 
-Further investigation is required to establish the actual security impact.
 
 ### 5.3 Username Enumeration
 
