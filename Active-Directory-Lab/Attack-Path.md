@@ -21,7 +21,7 @@ The project also explores the security impact of these vulnerabilities and the m
 
 
 ## The main objective were to:
-- Perform Netowrk and Active Directory Enumeration.
+- Perform Network and Active Directory Enumeration.
 - Identify Exposed services and potential misconfiguration.
 - Investigate weaknesses in domain accounts and authentication.
 - Explore Active Directory attack techniques.
@@ -32,7 +32,7 @@ The project also explores the security impact of these vulnerabilities and the m
 # Tools used:
 
 - Nmap
-- LdapSearch
+- ldapsearch
 - Kerbrute
 - NetExec
 - Impacket
@@ -68,6 +68,7 @@ nmap -sS -sV -sC -T4 -oN 01-domain-controller.nmap.txt 192.168.1.204
 - `-sS`: Performs a TCP SYN scan. Nmap sends SYN packets to identify open ports without completing the full TCP three-way handshake.
 - `-sC`: Runs Nmap's default scripts against discovered ports.
 - `-sV`: Attempts to identify the versions of services running on open ports.
+- `-T4`: Faster timing template.
 - `192.168.1.204`: Specifies the target IP address.
 
 #### Findings
@@ -85,7 +86,7 @@ One of the identified open ports was:
 |445 | SMB  |Windows file-sharing service accessible |
 |464 |Kerberos Password |Kerberos Password service accessible  |
 |593 |RPC over HTTP|RPC over HTTP service accessible  |
-|636 |LDAPs  |TCP connection reported as wrapped  |
+|636 |LDAPS  |TCP connection reported as wrapped  |
 |3268 |Global Catalog LDAP |Active Directory Global Catalog accessible  |
 |3269  |Global Catalog LDAPs  |TCP connection reported as wrapped  |
 |5985  |WinRM  |Windows Remote Management service accessible  |
@@ -191,7 +192,7 @@ After collecting domain usernames through LDAP enumeration, I used Kerbrute to v
 
 ## The command used was:
 ~~~
-kerbrute userenum -d lab.local --dc 192.168.1.204 users.txt > Validusers.txt
+kerbrute userenum -d lab.local --dc 192.168.1.204 users.txt > 05-kerbrute-valid-users.txt
 ~~~
 userenum: Performs username enumeration.
 
@@ -201,7 +202,7 @@ userenum: Performs username enumeration.
 
 users.txt: Supplies the list of usernames obtained during LDAP enumeration.
 
-> Validusers.txt: Redirects the results into a file for later use.
+> 05-kerbrute-valid-users.txt : Redirects the results into a file for later use.
 
 ## Findings:
 
@@ -220,6 +221,76 @@ Evidence/Command-Output/05-kerbrute-valid-users.txt
 Evidence/Screenshots/05-Account-Enumeration/
 
 ### 5.4 Password Spraying
+
+#### Objective
+
+Test whether weak or default passwords could be used to authenticate to domain accounts over SMB.
+
+#### Tool Used
+    
+  NetExec
+
+#### Methodology:
+
+After identifying valid domain usernames through Kerbrute, I used NetExec to perform SMB password-spraying attempts against the Domain Controller.
+
+Candidate passwords discovered during LDAP description enumeration were tested against the collected username list.
+
+1. Password spraying command:
+```
+nxc smb 192.168.1.204 -u validusers.txt -p '<REDACTED>' --continue-on-success
+```
+2. Changing the account password:
+
+One account was flagged as requiring a password change. I used NetExec's change-password module to update its password.
+```
+nxc smb 192.168.1.204 -u analise.lari -p '<OLD_PASSWORD>' -M change-password -o NEWPASS='<NEW_PASSWORD>'
+```
+3. Verifying the updated credentials:
+```
+nxc smb 192.168.1.204 -u analise.lari -p '<NEW_PASSWORD>'
+```
+Command Explanation
+
+  nxc smb: Uses NetExec to interact with SMB.
+
+  -u: Specifies the username or username list.
+
+  -p: Specifies the password or password list.
+
+  --continue-on-success: Continues testing after successful authentication.
+
+  -M change-password: Loads NetExec's password-change module.
+
+  -o NEWPASS=: Specifies the new password for the account.
+
+#### Findings:
+
+   Successfully identified valid credentials through SMB authentication testing.
+
+   One account required a password change before normal authentication could proceed.
+
+   Successfully changed the account password and verified authentication using the updated credentials.
+
+   The account was subsequently used to investigate remote access through Evil-WinRM.
+
+Security Implications
+
+Weak and default passwords can allow unauthorized authentication to domain accounts.
+
+Storing password-related information in LDAP descriptions makes credential discovery easier and increases the risk of domain compromise.
+
+#### Remediation:
+
+   Never store passwords in Active Directory descriptions.
+
+   Reset exposed and default passwords.
+
+   Enforce strong, unique passwords.
+
+   Monitor repeated authentication failures.
+
+   Review account password policies and account lifecycle procedures.
 
 ### 5.5 AS-REP Roasting
 
