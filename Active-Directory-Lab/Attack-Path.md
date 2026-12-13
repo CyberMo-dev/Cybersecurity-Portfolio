@@ -20,7 +20,7 @@ The project also explores the security impact of these vulnerabilities and the m
 | Lab | WaterExecution vulnerable-AD-plus |
 
 
-## The main objective were to:
+## The main objectives were to:
 - Perform Network and Active Directory Enumeration.
 - Identify Exposed services and potential misconfiguration.
 - Investigate weaknesses in domain accounts and authentication.
@@ -110,7 +110,8 @@ WinRM (5985):
 The Windows Remote Management service was listening on port 5985. This provides remote management functionality and will be relevant when investigating the initial access obtained during the assessment.
 
 An open port does not automatically indicate a vulnerability. Further investigation is required to determine whether a service is misconfigured or exposed to security risks.
-Evidence
+
+#### Evidence
 
 The original Nmap scan output is stored at:
 
@@ -119,15 +120,15 @@ Evidence/Command-Output/01-domain-controller.nmap.txt
 
 ### 5.2 LDAP Enumeration
 
-## Objective
+#### Objective
 
 Identify domain accounts and investigate information exposed through anonymous LDAP queries.
 
-## Tool Used
+#### Tool Used
 
 ldapsearch
 
-## Methodology
+#### Methodology
 
 I began by performing an anonymous LDAP query to identify the Base Distinguished Name (Base DN) of the directory.
 ~~~
@@ -145,7 +146,7 @@ Finally, I investigated account descriptions to identify additional information 
 ~~~
 ldapsearch -x -H ldap://192.168.1.204 -b "DC=lab,DC=local" | grep -i description
 ~~~
-## Findings:
+#### Findings:
 
 - Successfully identified the domain naming context through an anonymous LDAP query.
 - Retrieved domain account names from Active Directory.
@@ -156,13 +157,13 @@ Collected information that was later used during SMB password-spraying attempts.
 
 Actual passwords and sensitive credentials have been excluded from this report.
 
-Security Implications
+#### Security Implications
 
 Anonymous LDAP access exposed information about domain accounts and their descriptions.
 
 Storing password-related information in account descriptions can expose credentials to unauthorized users who can query those attributes.
 
-## Evidence
+#### Evidence
 
 Command Output:
 
@@ -172,25 +173,25 @@ Evidence/Command-Output/03-ldap-users.txt
 
 Evidence/Command-Output/04-ldap-descriptions.txt
 
-## Screenshots:
+#### Screenshots:
 
 Evidence/Screenshots/04-LDAP-Enumeration/
 
 ### 5.3 Username Enumeration
 
-## Objective
+#### Objective
 
 Identify valid domain accounts using the usernames collected during LDAP enumeration.
 
-## Tool Used
+#### Tool Used
 
 Kerbrute
 
-Methodology
+#### Methodology
 
 After collecting domain usernames through LDAP enumeration, I used Kerbrute to validate which usernames existed in the domain.
 
-## The command used was:
+#### The command used was:
 ~~~
 kerbrute userenum -d lab.local --dc 192.168.1.204 users.txt > 05-kerbrute-valid-users.txt
 ~~~
@@ -204,17 +205,17 @@ users.txt: Supplies the list of usernames obtained during LDAP enumeration.
 
 > 05-kerbrute-valid-users.txt : Redirects the results into a file for later use.
 
-## Findings:
+#### Findings:
 
 Kerbrute was used to identify valid domain usernames from the collected username list.
 
 The resulting username list was retained for subsequent authentication testing, including SMB password-spraying attempts.
 
-## Security Implications
+#### Security Implications
 
 Username enumeration can help an attacker identify valid domain accounts, reducing uncertainty during subsequent authentication attacks.
 
-## Evidence:
+#### Evidence:
 
 Evidence/Command-Output/05-kerbrute-valid-users.txt
 
@@ -250,7 +251,7 @@ nxc smb 192.168.1.204 -u analise.lari -p '<OLD_PASSWORD>' -M change-password -o 
 ```
 nxc smb 192.168.1.204 -u analise.lari -p '<NEW_PASSWORD>'
 ```
-Command Explanation
+#### Command Explanation
 
   nxc smb: Uses NetExec to interact with SMB.
 
@@ -259,10 +260,14 @@ Command Explanation
   -p: Specifies the password or password list.
 
   --continue-on-success: Continues testing after successful authentication.
+  
+  -M: Selects the module to execute.
 
-  -M change-password: Loads NetExec's password-change module.
+  - change-password: Loads NetExec's password-change module.
+  
+  -o: Passes options to the selected NetExec module.
 
-  -o NEWPASS=: Specifies the new password for the account.
+  - NEWPASS=: Specifies the new password for the account.
 
 #### Findings:
 
@@ -274,7 +279,7 @@ Command Explanation
 
    The account was subsequently used to investigate remote access through Evil-WinRM.
 
-Security Implications
+#### Security Implications
 
 Weak and default passwords can allow unauthorized authentication to domain accounts.
 
@@ -294,11 +299,245 @@ Storing password-related information in LDAP descriptions makes credential disco
 
 ### 5.5 AS-REP Roasting
 
+#### Objective
+
+Identify domain accounts that do not require Kerberos pre-authentication and determine whether their AS-REP hashes can be recovered through offline password cracking.
+
+#### Tools Used:
+
+Impacket (GetNPUsers.py)
+
+Hashcat
+
+#### Methodology
+
+After validating domain usernames, I used Impacket's GetNPUsers.py to identify accounts that did not require Kerberos pre-authentication.
+
+1. Requesting AS-REP hashes:
+```
+GetNPUsers.py lab.local/ -dc-ip 192.168.1.204 -usersfile validusers.txt -format hashcat -no-pass -o hashes.txt
+```
+2. Cracking the captured hashes:
+
+I used Hashcat with the RockYou wordlist to attempt offline password recovery.
+```
+hashcat -m 18200 -a 0 hashes.txt /usr/share/wordlists/rockyou.txt
+```
+3. Displaying recovered passwords:
+```
+hashcat -m 18200 hashes.txt --show
+```
+Command Explanation
+
+GetNPUsers.py: Identifies accounts vulnerable to AS-REP Roasting.
+
+-dc-ip: Specifies the Domain Controller.
+
+-usersfile: Supplies the valid username list.
+
+-format hashcat: Outputs hashes in Hashcat format.
+
+-no-pass: Requests AS-REP responses without providing a password.
+
+-o hashes.txt: Saves captured hashes to a file.
+
+-m 18200: Selects Hashcat's AS-REP etype 23 mode.
+
+-a 0: Uses a dictionary attack.
+
+--show: Displays previously recovered passwords.
+
+#### Findings
+
+Identified accounts that did not require Kerberos pre-authentication.
+
+Successfully captured AS-REP hashes.
+
+Recovered passwords for two domain accounts using Hashcat and the RockYou wordlist.
+
+Demonstrated that weak account passwords could be recovered offline without repeatedly authenticating against the Domain Controller.
+
+Security Implications
+
+Accounts configured without Kerberos pre-authentication can expose AS-REP responses to offline password cracking.
+
+Weak passwords increase the likelihood of successful recovery, potentially allowing unauthorized access to domain accounts.
+
+#### Remediation
+
+Enable Kerberos pre-authentication for domain accounts.
+
+Audit accounts with the DONT_REQUIRE_PREAUTH setting.
+
+Enforce strong, unique passwords.
+
+Monitor for suspicious Kerberos AS-REQ activity.
+
+Reset passwords for accounts whose credentials may have been exposed.
+
 ### 5.6 Initial Access - Evil-WinRM
+
+#### Objective
+
+Establish remote access to the Windows Domain Controller using the valid domain credentials obtained during the password-spraying stage.
+
+#### Tools Used:
+
+Evil-WinRM
+
+#### Methodology
+
+After changing the password for analise.lari, I attempted to authenticate to the Domain Controller through Windows Remote Management (WinRM).
+
+1. Establishing a remote session:
+```
+evil-winrm -i 192.168.1.204 -u analise.lari -p '<REDACTED>'
+```
+Command Explanation
+
+evil-winrm: Launches the Evil-WinRM client.
+
+-i: Specifies the target IP address.
+
+-u: Specifies the username used for authentication.
+
+-p: Supplies the account password.
+
+#### Findings
+
+Successfully authenticated using the analise.lari domain account.
+
+Established a remote PowerShell session with the Domain Controller.
+
+Confirmed that the discovered credentials could be used to obtain remote access.
+
+#### Security Implications
+
+Weak account security and exposed credentials can allow unauthorized users to obtain remote access to domain systems when WinRM is accessible and the account is authorized to use it.
+
+#### Remediation
+
+Enforce strong, unique passwords.
+
+Remove exposed credentials from Active Directory attributes and descriptions.
+
+Restrict WinRM access to authorized administrative systems and users.
+
+Monitor successful and failed WinRM authentication attempts.
+
+Apply least-privilege permissions to domain accounts.
 
 ### 5.7 Post-Access Enumeration
 
+#### Objective
+
+Identify the privileges and group memberships associated with the compromised domain account after establishing remote access.
+
+#### Tools Used:
+
+Evil-WinRM
+
+Windows PowerShell
+
+#### Methodology
+
+After successfully connecting to the Domain Controller using analise.lari, I performed basic enumeration to understand the current security context.
+
+1. Identify the current user:
+```
+whoami
+```
+2. Enumerate group memberships:
+```
+whoami /groups
+```
+3. Enumerate assigned privileges:
+```
+whoami /priv
+```
+#### Findings
+
+Confirmed the identity of the authenticated account.
+
+Identified its security group memberships.
+
+Reviewed the privileges assigned to its current security token.
+
+#### Security Implications
+
+Post-access enumeration helps identify the permissions available to a compromised account and potential opportunities for further access or privilege escalation.
+
+#### Remediation
+
+Apply the principle of least privilege to domain accounts.
+
+Restrict administrative access to authorized users.
+
+Regularly review user group memberships and assigned privileges.
+
+Monitor suspicious remote logons and PowerShell activity.
+
+Restrict WinRM access to trusted administrative systems and authorized users.
+
 ### 5.8 BloodHound Analysis
+
+#### Objective
+
+Analyze Active Directory relationships and permissions to identify potential privilege-escalation paths.
+
+#### Tools Used
+
+- SharpHound.exe
+
+- BloodHound Community Edition
+
+- Evil-WinRM
+
+#### Methodology
+
+After obtaining initial access as analise.lari, I uploaded SharpHound.exe to the Domain Controller through Evil-WinRM.
+
+I executed SharpHound to collect Active Directory information.
+
+#### The command used was:
+```
+.\SharpHound.exe
+```
+
+After collection, SharpHound generated a ZIP file containing the results.
+
+I downloaded the ZIP file through the Evil-WinRM session:
+```
+download <ZIP_FILENAME>
+```
+I then exited the session and imported the downloaded ZIP file into BloodHound Community Edition for analysis.
+
+#### Findings
+
+- Successfully collected and imported Active Directory data.
+- Identified accounts with potentially excessive permissions, including GenericAll and GenericWrite.
+- Identified a potential attack path from analise.lari toward Domain Admins.
+- Observed additional relationships involving service accounts, including exchange_svc.
+
+The BloodHound path indicates potential privilege escalation; it does not confirm that every step was successfully exploited.
+
+#### Security Implications
+
+Excessive permissions and misconfigured access-control entries can allow attackers to escalate privileges and potentially compromise the domain.
+
+#### Evidence
+
+#### Screenshots:
+
+ Evidence/Screenshots/08-BloodHound/01-sharphound-upload.png
+
+ Evidence/Screenshots/08-BloodHound/02-sharphound-collection.png
+
+ Evidence/Screenshots/08-BloodHound/03-bloodhound-domain-overview.png
+
+ Evidence/Screenshots/08-BloodHound/04-analise-to-domain-admins.png
+
+Note: Windows real-time protection was temporarily disabled in the isolated lab because it interfered with SharpHound collection. It should be re-enabled after testing.
 
 ### 5.9 Kerberoasting
 
