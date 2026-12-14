@@ -1,54 +1,56 @@
-🛡️ Cybersecurity Portfolio
-Hands-on Security Labs · Offensive Security · Python
+# 🛡️ Cybersecurity Portfolio
 
-A collection of practical cybersecurity projects, lab assessments, and tools developed while learning offensive security and penetration testing.
+Welcome to my cybersecurity portfolio. This repository showcases my hands-on learning, practical security labs, and cybersecurity projects as I develop my skills in offensive security, penetration testing, and Python scripting.
 
-About This Portfolio
+## Certifications & Learning
 
-This portfolio documents my cybersecurity learning journey, focusing on Active Directory security, penetration testing, Python scripting, and practical security assessments.
+- CompTIA Security+ (SY0-701) — **In Progress**
+  - Target Exam Date: February 15, 2027
 
-#### Tools & Technologies
-Kali Linux
-Nmap
-NetExec
-Impacket
-BloodHound
-Burp Suite
-Python
-Linux
-Windows Server
+## Tools & Technologies
 
+- **Operating Systems:** Kali Linux, Linux, Windows Server, Windows 10
+- **Security Tools:** Nmap, NetExec, Impacket, BloodHound
+- **Programming:** Python
+- **Web Security:** PortSwigger Web Security Academy
 
-### Projects
+## Projects
 
-1. Active Directory Security Assessment
+### 1. Active Directory Security Lab
 
-Hands-on assessment of an intentionally vulnerable Active Directory environment.
-- LDAP enumeration
-- Password spraying
-- Kerberos attacks
-- BloodHound analysis
-- ACL / ACE investigation
-- Security remediation
-2. Python Security Scripts
+A hands-on security assessment of an intentionally vulnerable Active Directory environment using Kali Linux, Windows Server 2022, and Windows 10.
 
-Python-based security tools and automation.
+**Topics covered:**
+- LDAP Enumeration
+- Password Spraying
+- AS-REP Roasting
+- Kerberoasting
+- ACL / ACE Investigation
+- Active Directory Privilege Escalation
+- Security Remediation
 
+[View Active Directory Security Lab](./Active-Directory-Lab/)
+
+### 2. Python Security Scripts
+
+A collection of security tools and automation scripts developed using Python.
+
+**Current projects:**
 - TCP Port Scanner
 
-3. Web Security
+### 3. Web Security
 
-Practical web security exercises through PortSwigger Web Security Academy.
+Hands-on web security learning through PortSwigger Web Security Academy, focusing on common web vulnerabilities, exploitation techniques, and security concepts.
 
-Certifications & Learning
-- CompTIA Security+ (SY0-701) — In Progress
-- Target exam: February 15, 2027
+*In progress.*
 
-Future Projects
-- More Python security tools
-- Advanced Active Directory attack paths
-- Web application security labs
-- Digital forensics exercises
-  
-  About Me
-Aspiring cybersecurity professional interested in offensive security, penetration testing, and understanding how systems can be compromised and secured.
+## Learning Objectives
+
+- Develop practical penetration testing skills.
+- Strengthen networking and operating system fundamentals.
+- Build Python tools for cybersecurity.
+- Understand vulnerabilities, exploitation, detection, and remediation.
+
+## Disclaimer
+
+All security testing is performed in authorized, controlled lab environments for educational purposes. No unauthorized systems are targeted.
