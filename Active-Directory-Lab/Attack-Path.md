@@ -541,6 +541,96 @@ Note: Windows real-time protection was temporarily disabled in the isolated lab 
 
 ### 5.9 Kerberoasting
 
+5.9 Kerberoasting
+
+#### Objective
+
+Identify service accounts associated with Service Principal Names (SPNs), request Kerberos service tickets, and assess whether their passwords can be recovered through offline password cracking.
+
+#### Tools Used:
+
+Impacket (GetUserSPNs.py)
+
+Hashcat
+
+#### Methodology
+
+After obtaining access as analise.lari, I investigated Kerberos service accounts and targeted exchange_svc for Kerberoasting.
+
+Requesting a TGS ticket for exchange_svc:
+
+GetUserSPNs.py lab.local/analise.lari -dc-ip 192.168.1.204 -request-user exchange_svc -outputfile exchange_svc.hash
+
+The command requested a Kerberos service ticket for the specified account. The resulting ticket material was obtained in $krb5tgs$23$ format.
+
+I used Hashcat with the RockYou wordlist to perform offline password cracking against the obtained hash.
+
+hashcat -m 13100 -a 0 exchange_svc.hash /usr/share/wordlists/rockyou.txt
+
+Successfully recovered the password for exchange_svc.
+
+#### Command Explanation
+
+GetUserSPNs.py: Impacket tool used to enumerate SPNs and request service tickets.
+
+lab.local/analise.lari: Specifies the domain and account used for authentication.
+
+-dc-ip 192.168.1.204: Specifies the Domain Controller IP address.
+
+-request-user exchange_svc: Requests a service ticket for the specified account, in this case exchange_svc, rather than requesting tickets for every account with an SPN.
+
+-outputfile exchange_svc.hash: Saves the retrieved ticket hash to the specified file.
+
+-m 13100: Selects Hashcat's Kerberos 5 TGS-REP etype 23 (RC4) hash mode.
+
+-a 0: Uses a straight dictionary attack.
+
+exchange_svc.hash: File containing the extracted Kerberos ticket hash.
+
+/usr/share/wordlists/rockyou.txt: Wordlist used for the cracking attempt.
+
+#### Findings
+
+Successfully requested a Kerberos TGS ticket for exchange_svc.
+
+Obtained ticket material in $krb5tgs$23$ format.
+
+Identified exchange_svc as a member of the IT Helpdesk group.
+
+Successfully recovered the exchange_svc password through offline cracking using Hashcat.
+
+Identified the compromised service account as a potential starting point for further Active Directory privilege investigation.
+
+#### Security Impact
+
+Weak service-account passwords can allow attackers to recover credentials through offline Kerberos ticket cracking.
+
+Compromised service accounts may provide access to additional domain resources and potentially expose privilege-escalation opportunities depending on their permissions.
+
+#### Evidence
+
+Command Output:
+
+Evidence/Command-Output/06-getuserspns-exchange-svc.txt – Sanitized TGS request output.
+
+Evidence/Command-Output/07-hashcat-exchange-svc.txt – Sanitized Hashcat output showing successful password recovery.
+
+#### Screenshots:
+
+Evidence/Screenshots/10-Kerberoasting/01-getuserspns-exchange_svc.png – TGS request output.
+
+Evidence/Screenshots/10-Kerberoasting/02-hashcat-exchange-svc.png – Successful Hashcat cracking result.
+
+#### Security Recommendations
+
+Use strong, unique service-account passwords.
+
+Prefer Group Managed Service Accounts (gMSA) where appropriate.
+
+Avoid assigning excessive privileges to service accounts.
+
+Regularly audit SPNs and service-account permissions.
+
 ### 5.10 ACL / ACE Investigation
 
 ## 6. Conclusion
