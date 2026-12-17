@@ -1,0 +1,23 @@
+hashcat (v7.1.2) starting
+
+Session..........: hashcat
+Status...........: Cracked
+Hash.Mode........: 13100 (Kerberos 5, etype 23, TGS-REP)
+Hash.Target......: [REDACTED - TGS HASH]
+Time.Started.....: Wed Dec 16 17:24:59 2026 (0 secs)
+Time.Estimated...: Wed Dec 16 17:24:59 2026 (0 secs)
+Kernel.Feature...: Pure Kernel (password length 0-256 bytes)
+Guess.Base.......: File (/usr/share/wordlists/rockyou.txt)
+Guess.Queue......: 1/1 (100.00%)
+Speed.#01........:  3709.1 kH/s (12.02ms) @ Accel:106 Loops:1 Thr:32 Vec:1
+Recovered........: 1/1 (100.00%) Digests (total), 1/1 (100.00%) Digests (new)
+Progress.........: 54272/14344385 (0.38%)
+Rejected.........: 0/54272 (0.00%)
+Restore.Point....: 0/14344385 (0.00%)
+Restore.Sub.#01..: Salt:0 Amplifier:0-1 Iteration:0-1
+Candidate.Engine.: Device Generator
+Candidates.#01...: 123456 -> 250984
+Hardware.Mon.#01.: N/A
+
+Started: Wed Dec 16 17:24:59 2026
+Stopped: Wed Dec 16 17:25:00 2026
