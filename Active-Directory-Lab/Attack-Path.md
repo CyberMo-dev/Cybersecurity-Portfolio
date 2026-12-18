@@ -541,8 +541,6 @@ Note: Windows real-time protection was temporarily disabled in the isolated lab 
 
 ### 5.9 Kerberoasting
 
-5.9 Kerberoasting
-
 #### Objective
 
 Identify service accounts associated with Service Principal Names (SPNs), request Kerberos service tickets, and assess whether their passwords can be recovered through offline password cracking.
@@ -632,6 +630,407 @@ Avoid assigning excessive privileges to service accounts.
 Regularly audit SPNs and service-account permissions.
 
 ### 5.10 ACL / ACE Investigation
+
+#### Objective
+
+Investigate Active Directory access control permissions to identify misconfigured ACLs and potential privilege-escalation paths.
+
+#### Tools Used
+
+BloodHound
+
+SharpHound
+
+NetExec
+
+Evil-WinRM
+
+#### Methodology
+
+After collecting and importing the domain data into BloodHound, I investigated relationships between domain users, groups, and objects.
+
+I focused on identifying dangerous permissions, including GenericAll, GenericWrite, and WriteOwner, that could allow an account to modify other Active Directory objects.
+
+One of the identified attack paths involved:
+
+analise.lari → Hortense.Rachele → Aubrie.Laurena
+
+Exploiting GenericAll – Password Reset
+
+BloodHound identified that analise.lari had GenericAll permissions over Hortense.Rachele.
+
+I used NetExec's change-password module to exploit this permission and reset Hortense.Rachele's password:
+```
+nxc smb 192.168.1.204 -u analise.lari -p '<ANALISE_PASSWORD>' -M change-password -o NEWPASS='ResetReset123'
+```
+#### Command breakdown:
+
+nxc smb – Uses NetExec to interact with the target through SMB.
+
+192.168.1.204 – Specifies the Domain Controller's IP address.
+
+-u – Specifies the account used for authentication.
+
+-p – Supplies the current password of analise.lari.
+
+-M change-password – Loads the module used to change an account's password.
+
+-o NEWPASS= – Specifies the new password to assign to the target account.
+
+After successfully changing the password, I authenticated as Hortense.Rachele through Evil-WinRM.
+
+#### Investigating the Next ACL Relationship
+
+After gaining access as Hortense.Rachele, I investigated its permissions over Aubrie.Laurena.
+
+BloodHound identified another GenericAll relationship between these accounts. I used this permission during the subsequent Shadow Credentials investigation.
+
+#### Findings
+
+Identified multiple misconfigured ACL relationships.
+
+Confirmed GenericAll permissions from analise.lari over Hortense.Rachele.
+
+Successfully reset Hortense.Rachele's password using NetExec.
+
+Successfully authenticated as Hortense.Rachele.
+
+Identified GenericAll permissions from Hortense.Rachele over Aubrie.Laurena.
+
+Identified additional GenericAll and WriteOwner relationships leading toward higher-privileged domain objects.
+
+#### Security Impact
+
+Excessive Active Directory permissions can allow compromised accounts to modify other users and domain objects.
+
+An attacker who compromises an account with GenericAll permissions may be able to reset another user's password, take control of that account, and use its permissions to continue moving through the domain.
+
+#### Remediation
+
+Apply the principle of least privilege.
+
+Regularly audit Active Directory ACLs and ACEs.
+
+Remove unnecessary GenericAll and GenericWrite permissions.
+
+Review WriteOwner permissions and group memberships.
+
+Monitor password resets and changes to sensitive Active Directory objects.
+
+### 5.11 Shadow Credentials
+
+#### Objective
+
+Exploit excessive permissions over an Active Directory account by modifying its msDS-KeyCredentialLink attribute and authenticating through a generated certificate.
+
+#### Tools Used
+
+PowerShell
+
+PyWhisker
+
+PKINITtools
+
+Impacket
+
+#### Methodology
+
+After authenticating as Hortense.Rachele, I checked whether the target account, Aubrie.Laurena, already had any Key Credentials configured:
+```
+Get-ADUser Aubrie.Laurena -Properties msDS-KeyCredentialLink |
+Select-Object Name, SamAccountName, msDS-KeyCredentialLink
+```
+#### Command breakdown:
+
+Get-ADUser – Retrieves information about an Active Directory user.
+
+-Properties msDS-KeyCredentialLink – Requests the Key Credential attribute.
+
+Select-Object – Displays the selected properties.
+
+Name – Displays the user's name.
+
+SamAccountName – Displays the user's logon account name.
+
+msDS-KeyCredentialLink – Displays the registered Key Credentials.
+
+The attribute was initially empty.
+
+Since Hortense.Rachele had GenericAll permissions over Aubrie.Laurena, I used PyWhisker to add a new Key Credential:
+
+pywhisker.py -d lab.local -u hortense.rachele -p <PASSWORD> --target aubrie.laurena --action add --dc-ip 192.168.1.204
+
+#### Command breakdown:
+
+-d lab.local – Specifies the Active Directory domain.
+
+-u hortense.rachele – Specifies the account used for authentication.
+
+-p – Supplies the account password.
+
+--target aubrie.laurena – Specifies the account whose Key Credential attribute will be modified.
+
+--action add – Adds a new Key Credential.
+
+--dc-ip 192.168.1.204 – Specifies the Domain Controller's IP address.
+
+PyWhisker successfully generated a certificate, created a Key Credential, updated the target's msDS-KeyCredentialLink attribute, and exported a PFX file containing the corresponding private key.
+
+#### PKINIT Authentication
+
+Next, I used PKINITtools to authenticate as Aubrie.Laurena using the generated certificate:
+```
+python3 gettgtpkinit.py -cert-pfx /home/certifiednga/pywhisker/07bD06ml.pfx -pfx-pass <PFX_PASSWORD> -dc-ip 192.168.1.204 lab.local/aubrie.laurena ccache
+```
+#### Command breakdown:
+
+python3 gettgtpkinit.py – Runs the PKINIT TGT-requesting script.
+
+-cert-pfx – Specifies the generated PFX certificate file.
+
+-pfx-pass – Supplies the PFX file's password.
+
+-dc-ip – Specifies the Domain Controller's IP address.
+
+lab.local/aubrie.laurena – Specifies the domain and target account.
+
+ccache – Specifies the output file used to store the obtained Kerberos credential cache.
+
+The authentication succeeded and a TGT was obtained.
+
+I then used PKINITtools' getnthash.py to retrieve Aubrie.Laurena's NT hash using the authentication key material obtained during PKINIT.
+
+#### Findings
+
+Confirmed that Aubrie.Laurena initially had an empty msDS-KeyCredentialLink attribute.
+
+Successfully added a Key Credential using PyWhisker.
+
+Generated a certificate and exported a PFX file.
+
+Successfully authenticated using PKINIT.
+
+Obtained a TGT for Aubrie.Laurena without using the account's plaintext password.
+
+Successfully retrieved Aubrie.Laurena's NT hash.
+
+#### Security Impact
+
+An attacker with sufficient permissions to modify an account's msDS-KeyCredentialLink attribute may add an alternative authentication key and authenticate as that account without knowing its plaintext password.
+
+This can lead to account compromise and further privilege escalation depending on the targeted account's permissions.
+
+#### Remediation
+
+Audit permissions over msDS-KeyCredentialLink.
+
+Monitor unexpected changes to the attribute.
+
+Investigate and remove unauthorized Key Credentials.
+
+Restrict excessive ACL permissions.
+
+Protect privileged accounts and their authentication methods.
+
+### 5.12 Kerberos Authentication (TGT / Pass-the-Ticket)
+
+#### Objective
+
+Understand Kerberos ticket authentication and demonstrate how an obtained TGT can be reused to authenticate to remote Windows services without entering the account's plaintext password.
+
+#### Tools Used
+
+Impacket
+
+Kerberos
+
+Evil-WinRM
+
+Kali Linux
+
+#### Methodology
+
+After obtaining Aubrie.Laurena's TGT through PKINIT, I used klist to inspect the Kerberos ticket:
+```
+klist
+```
+#### Command explanation:
+
+klist – Displays the Kerberos tickets currently stored in the selected credential cache, including their principals and validity information.
+
+The TGT was stored in a Kerberos credential cache file named ccache.
+
+I selected this cache using the KRB5CCNAME environment variable:
+```
+export KRB5CCNAME=./ccache
+```
+#### Command explanation:
+
+export – Sets an environment variable for the current shell and its child processes.
+
+ KRB5CCNAME – Specifies which Kerberos credential cache should be used.
+
+./ccache – Points to the TGT cache file in the current directory.
+
+#### Configuring Kerberos
+
+To allow Kali to communicate with the domain's Kerberos Key Distribution Center, I configured /etc/krb5.conf:
+```
+[libdefaults]
+    default_realm = LAB.LOCAL
+    dns_lookup_realm = false
+    dns_lookup_kdc = false
+    rdns = false
+    forwardable = true
+
+[realms]
+    LAB.LOCAL = {
+        kdc = 192.168.1.204
+        admin_server = 192.168.1.204
+    }
+
+[domain_realm]
+    .lab.local = LAB.LOCAL
+    lab.local = LAB.LOCAL
+```
+This configuration specifies the default Kerberos realm and identifies the Domain Controller as the KDC.
+
+I also added the Domain Controller's hostname and IP address to /etc/hosts:
+```
+192.168.1.204 WIN-Q659KV937IK.lab.local WIN-Q659KV937IK
+```
+This ensured that the Domain Controller's hostname could resolve correctly. Kerberos service authentication relies on matching service names and SPNs, making hostname resolution important.
+
+#### Requesting a Service Ticket
+
+I then requested a service ticket for the HTTP SPN using Impacket's getST.py:
+```
+getST.py -spn http_svc/httpserver.lab.local -k -no-pass -dc-ip 192.168.1.204 lab.local/aubrie.laurena
+```
+#### Command breakdown:
+
+getST.py – Requests a Kerberos service ticket.
+
+-spn http_svc/httpserver.lab.local – Specifies the Service Principal Name for which the ticket is requested.
+
+-k – Uses Kerberos authentication.
+
+-no-pass – Does not prompt for a password.
+
+-dc-ip – Specifies the Domain Controller's IP address.
+
+lab.local/aubrie.laurena – Specifies the domain and account.
+
+I verified the resulting service ticket using:
+```
+KRB5CCNAME=./<SERVICE_TICKET_FILENAME> klist
+```
+This temporarily selects the service-ticket cache for the klist command.
+
+#### Kerberos Authentication with Evil-WinRM
+
+Finally, I used the existing TGT cache to authenticate to the Domain Controller through Evil-WinRM:
+```
+evil-winrm -i WIN-Q659KV937IK.lab.local -r LAB.LOCAL
+```
+#### Command breakdown:
+
+evil-winrm – Starts the Evil-WinRM client.
+
+-i – Specifies the target machine's hostname.
+
+-r LAB.LOCAL – Specifies the Kerberos realm to use.
+
+The connection succeeded and established a remote PowerShell session without requiring Aubrie.Laurena's plaintext password.
+
+#### Findings
+
+Successfully obtained and inspected a TGT.
+
+Configured Kali Linux for the LAB.LOCAL Kerberos realm.
+
+Configured hostname resolution for the Domain Controller.
+
+Successfully requested and verified a service ticket.
+
+Successfully authenticated to Evil-WinRM using the Kerberos ticket cache.
+
+#### Security Impact
+
+An attacker who obtains a valid TGT may be able to request service tickets and authenticate to services accessible to the compromised account.
+
+Compromised Kerberos tickets can therefore provide access without requiring the account's plaintext password.
+Remediation
+
+ Protect Kerberos tickets and credential cache files.
+
+ Monitor unusual TGT and service-ticket requests.
+
+Restrict access to privileged accounts.
+
+Investigate suspicious Kerberos authentication activity.
+
+Protect systems against credential theft.
+
+### 5.13 Pass-the-Hash
+
+#### Objective
+
+Demonstrate authentication using an account's NT hash instead of its plaintext password.
+
+#### Tools Used
+
+Evil-WinRM
+
+NTLM authentication
+
+#### Methodology
+
+After retrieving Aubrie.Laurena's NT hash during the Shadow Credentials investigation, I tested Pass-the-Hash authentication using Evil-WinRM.
+
+Instead of providing the account's plaintext password, I supplied its NT hash using the -H option:
+```
+evil-winrm -i 192.168.1.204 -u aubrie.laurena -H <NT_HASH>
+```
+#### Command breakdown:
+
+evil-winrm – Starts the Evil-WinRM client.
+
+-i 192.168.1.204 – Specifies the target Domain Controller's IP address.
+
+-u aubrie.laurena – Specifies the account used for authentication.
+
+-H – Supplies the account's NT hash for hash-based authentication.
+
+The authentication succeeded, establishing a remote Evil-WinRM session as Aubrie.Laurena without entering the plaintext password.
+
+#### Findings
+
+Successfully retrieved Aubrie.Laurena's NT hash.
+
+Successfully authenticated using the NT hash.
+
+Established a remote session through Evil-WinRM using Pass-the-Hash.
+
+#### Security Impact
+
+An attacker who obtains an account's NT hash may be able to authenticate to NTLM-supported services without knowing the original password.
+
+This can allow compromised credentials to be reused against other systems and potentially provide further access within the domain.
+
+### Remediation
+
+Restrict NTLM authentication where possible.
+
+Protect credential material and sensitive authentication data.
+
+Apply least-privilege permissions to domain accounts.
+
+Use Windows credential protections such as Credential Guard where supported.
+
+Monitor suspicious NTLM authentication activity.
+
+Investigate unexpected authentication attempts across systems.
 
 ## 6. Conclusion
 
