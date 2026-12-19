@@ -757,9 +757,9 @@ msDS-KeyCredentialLink – Displays the registered Key Credentials.
 The attribute was initially empty.
 
 Since Hortense.Rachele had GenericAll permissions over Aubrie.Laurena, I used PyWhisker to add a new Key Credential:
-
+```
 pywhisker.py -d lab.local -u hortense.rachele -p <PASSWORD> --target aubrie.laurena --action add --dc-ip 192.168.1.204
-
+```
 #### Command breakdown:
 
 -d lab.local – Specifies the Active Directory domain.
