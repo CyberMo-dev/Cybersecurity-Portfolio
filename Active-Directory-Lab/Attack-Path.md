@@ -970,60 +970,73 @@ Evidence/Screenshots/13-Kerberos-Authentication/02-kerberos-winrm-authentication
 
 #### Objective
 
-Demonstrate authentication using an account's NT hash instead of its plaintext password.
+Demonstrate how an attacker can authenticate to a Windows system using an account's NT hash instead of its plaintext password.
 
 #### Tools Used
 
-Evil-WinRM
-
-NTLM authentication
+- Evil-WinRM
+- NTLM
+- Kali Linux
 
 #### Methodology
 
-After retrieving Aubrie.Laurena's NT hash during the Shadow Credentials investigation, I tested Pass-the-Hash authentication using Evil-WinRM.
+After obtaining Aubrie.Laurena's NT hash through the Shadow Credentials attack documented in Section 5.11, I used Evil-WinRM to authenticate to the Domain Controller through Pass-the-Hash.
 
-Instead of providing the account's plaintext password, I supplied its NT hash using the -H option:
+The following command was used:
+
+```bash
+evil-winrm -i 192.168.1.204 -u aubrie.laurena -H '<NT_HASH>'
 ```
-evil-winrm -i 192.168.1.204 -u aubrie.laurena -H <NT_HASH>
-```
+
 #### Command breakdown:
 
-evil-winrm – Starts the Evil-WinRM client.
+- `evil-winrm` – Starts the Evil-WinRM client and allows remote PowerShell access through Windows Remote Management.
+- `-i 192.168.1.204` – Specifies the IP address of the target Domain Controller.
+- `-u aubrie.laurena` – Specifies the account used for authentication.
+- `-H '<NT_HASH>'` – Supplies the account's NT hash for Pass-the-Hash authentication instead of a plaintext password.
 
--i 192.168.1.204 – Specifies the target Domain Controller's IP address.
+After executing the command, Evil-WinRM successfully established a remote session using Aubrie.Laurena's NT hash.
 
--u aubrie.laurena – Specifies the account used for authentication.
+I verified the authenticated identity inside the session using:
 
--H – Supplies the account's NT hash for hash-based authentication.
+```powershell
+whoami
+```
 
-The authentication succeeded, establishing a remote Evil-WinRM session as Aubrie.Laurena without entering the plaintext password.
+I also identified the target machine using:
+
+```powershell
+hostname
+```
 
 #### Findings
 
-Successfully retrieved Aubrie.Laurena's NT hash.
-
-Successfully authenticated using the NT hash.
-
-Established a remote session through Evil-WinRM using Pass-the-Hash.
+- Successfully obtained Aubrie.Laurena's NT hash through the Shadow Credentials attack.
+- Successfully authenticated to the Domain Controller using Pass-the-Hash.
+- Established a remote Evil-WinRM session without entering the account's plaintext password.
+- Confirmed the authenticated Windows identity and target hostname.
 
 #### Security Impact
 
-An attacker who obtains an account's NT hash may be able to authenticate to NTLM-supported services without knowing the original password.
+If an attacker obtains an account's NT hash, they may be able to authenticate to services that support NTLM authentication without knowing the account's plaintext password.
 
-This can allow compromised credentials to be reused against other systems and potentially provide further access within the domain.
+This can allow unauthorized remote access and potential privilege escalation, depending on the compromised account's permissions and the services available.
 
-### Remediation
+#### Remediation
 
-Restrict NTLM authentication where possible.
+- Restrict and reduce the use of NTLM authentication where possible.
+- Enable and enforce appropriate protections for NTLM authentication.
+- Protect credential material and prevent unauthorized access to NT hashes.
+- Apply the principle of least privilege to domain accounts.
+- Monitor suspicious NTLM authentication attempts and remote logons.
+- Rotate credentials and investigate accounts whose hashes may have been compromised.
+- Restrict WinRM access to authorized administrative systems.
 
-Protect credential material and sensitive authentication data.
+#### Evidence
 
-Apply least-privilege permissions to domain accounts.
+#### Screenshots:
 
-Use Windows credential protections such as Credential Guard where supported.
-
-Monitor suspicious NTLM authentication activity.
-
+Evidence/Screenshots/14-Pass-the-Hash/01-aubrie-pth-authentication.png
 Investigate unexpected authentication attempts across systems.
 
 ## 6. Conclusion
