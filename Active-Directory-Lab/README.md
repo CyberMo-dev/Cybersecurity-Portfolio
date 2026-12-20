@@ -25,12 +25,15 @@ The goal is to understand common Active Directory vulnerabilities, how attackers
 | AS-REP Roasting | Completed |
 | Kerberoasting | Completed |
 | ACL / ACE Abuse | In Progress |
-| DCSync | In Progress |
-| Other AD Attacks | Not Started |
+| Shadow Credentials | Completed |
+| Kerberos Authentication | Completed |
+| Pass-The-Hash | Completed |
+| DCSync | Identified—Not Exploited |
+| Remediation | Not Started |
 
 ## Documentation
 
-Each attack will include:
+#### Each attack will include:
 
 - **Objective:** What I wanted to investigate.
 - **Enumeration:** Tools and commands used to identify the vulnerability.
