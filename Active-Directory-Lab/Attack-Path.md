@@ -655,29 +655,13 @@ One of the identified attack paths involved:
 
 analise.lari → Hortense.Rachele → Aubrie.Laurena
 
-Exploiting GenericAll – Password Reset
+#### Exploiting GenericAll – Password Reset
 
 BloodHound identified that analise.lari had GenericAll permissions over Hortense.Rachele.
 
-I used NetExec's change-password module to exploit this permission and reset Hortense.Rachele's password:
-```
-nxc smb 192.168.1.204 -u analise.lari -p '<ANALISE_PASSWORD>' -M change-password -o NEWPASS='ResetReset123'
-```
-#### Command breakdown:
+I used this permission to reset Hortense.Rachele's password through NetExec's change-password module. The password-reset command and its explanation are documented in Section 5.4.
 
-nxc smb – Uses NetExec to interact with the target through SMB.
-
-192.168.1.204 – Specifies the Domain Controller's IP address.
-
--u – Specifies the account used for authentication.
-
--p – Supplies the current password of analise.lari.
-
--M change-password – Loads the module used to change an account's password.
-
--o NEWPASS= – Specifies the new password to assign to the target account.
-
-After successfully changing the password, I authenticated as Hortense.Rachele through Evil-WinRM.
+After successfully resetting the password, I authenticated as Hortense.Rachele through Evil-WinRM.
 
 #### Investigating the Next ACL Relationship
 
@@ -842,6 +826,8 @@ Understand Kerberos ticket authentication and demonstrate how an obtained TGT ca
 
 Impacket
 
+PKINITtools
+
 Kerberos
 
 Evil-WinRM
@@ -868,7 +854,7 @@ export KRB5CCNAME=./ccache
 
 export – Sets an environment variable for the current shell and its child processes.
 
- KRB5CCNAME – Specifies which Kerberos credential cache should be used.
+KRB5CCNAME – Specifies which Kerberos credential cache should be used.
 
 ./ccache – Points to the TGT cache file in the current directory.
 
@@ -900,8 +886,7 @@ I also added the Domain Controller's hostname and IP address to /etc/hosts:
 192.168.1.204 WIN-Q659KV937IK.lab.local WIN-Q659KV937IK
 ```
 This ensured that the Domain Controller's hostname could resolve correctly. Kerberos service authentication relies on matching service names and SPNs, making hostname resolution important.
-
-#### Requesting a Service Ticket
+Requesting a Service Ticket
 
 I then requested a service ticket for the HTTP SPN using Impacket's getST.py:
 ```
@@ -942,8 +927,7 @@ evil-winrm – Starts the Evil-WinRM client.
 -r LAB.LOCAL – Specifies the Kerberos realm to use.
 
 The connection succeeded and established a remote PowerShell session without requiring Aubrie.Laurena's plaintext password.
-
-#### Findings
+Findings
 
 Successfully obtained and inspected a TGT.
 
@@ -962,15 +946,25 @@ An attacker who obtains a valid TGT may be able to request service tickets and a
 Compromised Kerberos tickets can therefore provide access without requiring the account's plaintext password.
 Remediation
 
- Protect Kerberos tickets and credential cache files.
+Protect Kerberos tickets and credential cache files from unauthorized access.
 
- Monitor unusual TGT and service-ticket requests.
+Monitor unusual TGT and service-ticket requests.
 
 Restrict access to privileged accounts.
 
 Investigate suspicious Kerberos authentication activity.
 
 Protect systems against credential theft.
+
+Apply appropriate Kerberos ticket lifetime and renewal policies.
+
+#### Evidence
+
+#### Screenshots:
+
+Evidence/Screenshots/13-Kerberos-Authentication/01-aubrie-tgt-cache.png
+
+Evidence/Screenshots/13-Kerberos-Authentication/02-kerberos-winrm-authentication.png
 
 ### 5.13 Pass-the-Hash
 
