@@ -760,6 +760,83 @@ pywhisker.py -d lab.local -u hortense.rachele -p <PASSWORD> --target aubrie.laur
 
 PyWhisker successfully generated a certificate, created a Key Credential, updated the target's msDS-KeyCredentialLink attribute, and exported a PFX file containing the corresponding private key.
 
+
+#### Domain Controller Certificate Setup
+
+During the initial PKINIT investigation, authentication failed with the following error:
+
+`KDC_ERR_PADATA_TYPE_NOSUPP`
+
+I investigated the Domain Controller's certificate configuration to determine why certificate-based Kerberos authentication was not working.
+
+Checking Active Directory Certificate Services
+
+I first checked whether the AD CS Certificate Authority role was installed:
+
+```powershell
+Get-WindowsFeature ADCS*
+```
+
+The Certificate Authority feature was available but was not yet installed.
+
+I installed the AD CS Certificate Authority role using:
+
+```powershell
+Install-WindowsFeature ADCS-Cert-Authority -IncludeManagementTools
+```
+
+#### Configuring the Certificate Authority
+
+I configured an Enterprise Root CA named `LAB-DC-CA`:
+
+```powershell
+Install-AdcsCertificationAuthority -CAType EnterpriseRootCA -CACommonName "LAB-DC-CA" -KeyLength 2048 -HashAlgorithmName SHA256 -ValidityPeriod Years -ValidityPeriodUnits 5 -Force
+```
+
+This configured the Enterprise Root Certificate Authority on the Domain Controller.
+
+#### Verifying the Certificate Authority
+
+I checked whether the Certificate Authority was reachable:
+
+```powershell
+certutil -config - -ping
+```
+
+I also inspected the Local Computer's Personal certificate store:
+
+```powershell
+Get-ChildItem Cert:\LocalMachine\My |
+Format-List Subject, Issuer, Thumbprint, NotAfter
+```
+
+#### Checking Certificate Template Permissions
+
+Before requesting the certificate, I checked the permissions associated with the **Kerberos Authentication** certificate template.
+
+I noticed that the **Autoenroll** permission was enabled. I did not modify any permissions or change the existing template configuration.
+
+#### Requesting the Kerberos Authentication Certificate
+
+I opened the Local Computer Certificate Manager:
+
+```powershell
+certlm.msc
+```
+
+I navigated to:
+
+`Personal → Certificates → All Tasks → Request New Certificate`
+
+I selected the **Kerberos Authentication** certificate template and completed the enrollment process.
+
+The enrollment succeeded, and the certificate was issued to the Domain Controller.
+
+The certificate was enrolled on the Domain Controller and was not downloaded to Kali Linux.
+
+This completed the server-side certificate setup, allowing me to continue testing certificate-based Kerberos authentication through PKINIT.
+
+
 #### PKINIT Authentication
 
 Next, I used PKINITtools to authenticate as Aubrie.Laurena using the generated certificate:
@@ -815,6 +892,12 @@ Investigate and remove unauthorized Key Credentials.
 Restrict excessive ACL permissions.
 
 Protect privileged accounts and their authentication methods.
+
+#### Evidence
+
+#### Screenshots:
+
+Evidence/Screenshots/12-Shadow-Credentials/01-aubrie-keycredential-verification.png
 
 ### 5.12 Kerberos Authentication (TGT / Pass-the-Ticket)
 
@@ -886,7 +969,8 @@ I also added the Domain Controller's hostname and IP address to /etc/hosts:
 192.168.1.204 WIN-Q659KV937IK.lab.local WIN-Q659KV937IK
 ```
 This ensured that the Domain Controller's hostname could resolve correctly. Kerberos service authentication relies on matching service names and SPNs, making hostname resolution important.
-Requesting a Service Ticket
+
+#### Requesting a Service Ticket
 
 I then requested a service ticket for the HTTP SPN using Impacket's getST.py:
 ```
@@ -927,7 +1011,8 @@ evil-winrm – Starts the Evil-WinRM client.
 -r LAB.LOCAL – Specifies the Kerberos realm to use.
 
 The connection succeeded and established a remote PowerShell session without requiring Aubrie.Laurena's plaintext password.
-Findings
+
+#### Findings
 
 Successfully obtained and inspected a TGT.
 
@@ -944,7 +1029,8 @@ Successfully authenticated to Evil-WinRM using the Kerberos ticket cache.
 An attacker who obtains a valid TGT may be able to request service tickets and authenticate to services accessible to the compromised account.
 
 Compromised Kerberos tickets can therefore provide access without requiring the account's plaintext password.
-Remediation
+
+#### Remediation
 
 Protect Kerberos tickets and credential cache files from unauthorized access.
 
