@@ -1206,5 +1206,124 @@ This can allow unauthorized remote access and potential privilege escalation, de
 Evidence/Screenshots/14-Pass-the-Hash/01-aubrie-pth-authentication.png
 Investigate unexpected authentication attempts across systems.
 
+### 5.13 Active Directory Group Membership Modification
+
+#### Objective
+
+Understand how delegated permissions over an Active Directory group can allow an account to modify group membership and potentially gain additional access through inherited group permissions.
+
+#### Tools Used
+
+Samba net rpc
+
+Evil-WinRM
+
+Active Directory PowerShell Module
+
+Kali Linux
+
+Windows Server 2022
+
+#### Methodology
+
+#### Identifying the Group Permission
+
+During my BloodHound investigation, I identified that arly.petronille had GenericAll permissions over the Senior management group.
+
+This indicated that the account had extensive control over the target group.
+
+#### Modifying Group Membership from Kali Linux
+
+I used Samba's net rpc utility to submit a group-membership modification request to the Domain Controller.
+
+The command executed used the following syntax and arguments:
+
+```bash
+net rpc group addmem "senior management" "arly.petronille" -U lab.local/arly.petronille%[REDACTED] --pw-nt-hash -S 192.168.1.204
+```
+
+#### Command breakdown:
+
+net rpc – Uses Samba's RPC functionality to communicate with Windows services.
+
+group addmem – Specifies the group-membership modification operation.
+
+"senior management" – Specifies the target Active Directory group.
+
+"arly.petronille" – Specifies the account being added.
+
+-U – Supplies the authentication identity and credential.
+
+lab.local – Specifies the Active Directory domain.
+
+--pw-nt-hash – Indicates that the supplied credential is an NT hash rather than a plaintext password.
+
+-S 192.168.1.204 – Specifies the Domain Controller.
+
+The command returned without displaying an error or confirmation message, so I proceeded to verify the change from Windows.
+
+#### Verifying Group Membership with Evil-WinRM
+
+From my existing Evil-WinRM session, I executed:
+
+```powershell
+Get-ADGroupMember -Identity "Senior management"
+```
+
+#### Command explanation:
+
+Get-ADGroupMember – Retrieves the members of an Active Directory group.
+
+-Identity – Specifies the group to query.
+
+"Senior management" – Identifies the target group.
+
+The output displayed the group's members, including Arly Petronille:
+
+```text
+name           : Arly Petronille
+SamAccountName : arly.petronille
+```
+
+This independently confirmed that the membership modification was successful.
+
+#### Findings
+
+Identified the GenericAll permission relationship between Arly Petronille and the Senior management group.
+
+Successfully submitted a group-membership modification request through Samba RPC.
+
+Verified the resulting membership through Active Directory PowerShell.
+
+Confirmed that arly.petronille became a member of Senior management.
+
+#### Security Impact
+
+Excessive delegated permissions over sensitive Active Directory groups can allow compromised accounts to modify group membership.
+
+An attacker may exploit these permissions to gain access to resources or privileges assigned to the target group.
+
+This demonstrates how improperly delegated group-management permissions can contribute to larger Active Directory privilege-escalation paths.
+
+#### Remediation
+
+Review delegated permissions on sensitive Active Directory groups.
+
+Restrict group-membership modification rights to authorized administrators.
+
+Apply the principle of least privilege.
+
+Monitor changes to security-sensitive group memberships.
+
+Investigate unexpected membership modifications.
+
+#### Evidence
+
+#### Screenshots:
+
+Evidence/Screenshots/14-Group-Membership-Modification/01-net-rpc-group-addmem.png
+
+Evidence/Screenshots/14-Group-Membership-Modification/02-arly-membership-verified.png
+
 ## 6. Conclusion
 
