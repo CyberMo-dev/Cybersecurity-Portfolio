@@ -29,7 +29,7 @@ The project also explores the security impact of these vulnerabilities and the m
 - Understand security risks and investigate remediation methods.
 
 
-# Tools used:
+## Tools used:
 
 - Nmap
 - ldapsearch
