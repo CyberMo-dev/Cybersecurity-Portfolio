@@ -1052,6 +1052,87 @@ Evidence/Screenshots/13-Kerberos-Authentication/01-aubrie-tgt-cache.png
 
 Evidence/Screenshots/13-Kerberos-Authentication/02-kerberos-winrm-authentication.png
 
+### Arly Petronille — Kerberos Authentication
+
+After obtaining Arly Petronille's TGT through PKINIT, I repeated the Kerberos authentication process using her credential cache.
+
+#### 1. Inspecting Arly's TGT
+
+I used klist to inspect the ticket stored in Arly's credential cache:
+```
+klist
+```
+This displayed the Kerberos ticket information associated with Arly's account.
+
+#### 2. Selecting Arly's Credential Cache
+
+I selected Arly's cache using the KRB5CCNAME environment Arly Petronille — Kerberos Authentication
+
+After obtaining Arly Petronille's TGT through PKINIT, I repeated the Kerberos authentication process using her credential cache.
+
+#### 1. Inspecting Arly's TGT
+
+I used klist to inspect the ticket stored in Arly's credential cache:
+
+klist
+
+This displayed the Kerberos ticket information associated with Arly's account.
+
+#### 2. Selecting Arly's Credential Cache
+
+I selected Arly's cache usinvariable:
+```
+export KRB5CCNAME=./arly.ccache
+```
+This instructed Kerberos-aware applications to use Arly's credential cache instead of Aubrie's.
+
+#### 3. Authenticating through Evil-WinRM
+
+I initiated a Kerberos-authenticated Evil-WinRM session:
+```
+evil-winrm -i WIN-Q659KV937IK.lab.local -r LAB.LOCAL
+```
+The connection succeeded, establishing a remote PowerShell session as Arly Petronille without entering her plaintext password.
+
+#### 4. Verifying the Authenticated Account
+
+After connecting, I verified the account and inspected its security context:
+
+whoami
+hostname
+whoami /groups
+whoami /priv
+
+#### Command explanation:
+
+whoami – Displays the currently authenticated account.
+
+hostname – Displays the name of the connected computer.
+
+whoami /groups – Displays the security groups associated with the current logon token.
+
+whoami /priv – Displays the privileges assigned to the current logon token.
+
+#### Findings
+
+Successfully obtained and inspected Arly Petronille's TGT.
+
+Successfully authenticated to Evil-WinRM using Arly's Kerberos credential cache.
+
+Verified Arly's authenticated identity.
+
+Inspected Arly's group memberships and assigned privileges.
+
+#### Evidence
+
+#### Screenshots:
+
+Evidence/Screenshots/12-Kerberos-Authentication/03-arly-tgt-cache.png
+
+Evidence/Screenshots/12-Kerberos-Authentication/04-arly-kerberos-authentication.png
+
+Evidence/Screenshots/12-Kerberos-Authentication/05-arly-groups-and-privileges.png
+
 ### 5.13 Pass-the-Hash
 
 #### Objective
