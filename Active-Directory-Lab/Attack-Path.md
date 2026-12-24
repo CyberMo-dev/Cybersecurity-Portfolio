@@ -117,7 +117,6 @@ The original Nmap scan output is stored at:
 
 Evidence/Command-Output/01-domain-controller.nmap.txt
 
-
 ### 5.2 LDAP Enumeration
 
 #### Objective
@@ -175,7 +174,7 @@ Evidence/Command-Output/04-ldap-descriptions.txt
 
 #### Screenshots:
 
-Evidence/Screenshots/04-LDAP-Enumeration/
+Evidence/Screenshots/03-LDAP-Enumeration/
 
 ### 5.3 Username Enumeration
 
@@ -219,7 +218,7 @@ Username enumeration can help an attacker identify valid domain accounts, reduci
 
 Evidence/Command-Output/05-kerbrute-valid-users.txt
 
-Evidence/Screenshots/05-Account-Enumeration/
+Evidence/Screenshots/04-Account-Enumeration/
 
 ### 5.4 Password Spraying
 
@@ -529,13 +528,13 @@ Excessive permissions and misconfigured access-control entries can allow attacke
 
 #### Screenshots:
 
- Evidence/Screenshots/08-BloodHound/01-sharphound-upload.png
+ Evidence/Screenshots/07-BloodHound/01-sharphound-upload.png
 
- Evidence/Screenshots/08-BloodHound/02-sharphound-collection.png
+ Evidence/Screenshots/07-BloodHound/02-sharphound-collection.png
 
- Evidence/Screenshots/08-BloodHound/03-bloodhound-domain-overview.png
+ Evidence/Screenshots/07-BloodHound/03-bloodhound-domain-overview.png
 
- Evidence/Screenshots/08-BloodHound/04-analise-to-domain-admins.png
+ Evidence/Screenshots/07-BloodHound/04-analise-to-domain-admins.png
 
 Note: Windows real-time protection was temporarily disabled in the isolated lab because it interfered with SharpHound collection. It should be re-enabled after testing.
 
@@ -615,9 +614,9 @@ Evidence/Command-Output/07-hashcat-exchange-svc.txt – Sanitized Hashcat output
 
 #### Screenshots:
 
-Evidence/Screenshots/10-Kerberoasting/01-getuserspns-exchange_svc.png – TGS request output.
+Evidence/Screenshots/09-Kerberoasting/01-getuserspns-exchange_svc.png – TGS request output.
 
-Evidence/Screenshots/10-Kerberoasting/02-hashcat-exchange-svc.png – Successful Hashcat cracking result.
+Evidence/Screenshots/09-Kerberoasting/02-hashcat-exchange-svc.png – Successful Hashcat cracking result.
 
 #### Security Recommendations
 
@@ -897,7 +896,7 @@ Protect privileged accounts and their authentication methods.
 
 #### Screenshots:
 
-Evidence/Screenshots/12-Shadow-Credentials/01-aubrie-keycredential-verification.png
+Evidence/Screenshots/11-Shadow-Credentials/01-aubrie-keycredential-verification.png
 
 ### 5.12 Kerberos Authentication (TGT / Pass-the-Ticket)
 
@@ -1048,9 +1047,9 @@ Apply appropriate Kerberos ticket lifetime and renewal policies.
 
 #### Screenshots:
 
-Evidence/Screenshots/13-Kerberos-Authentication/01-aubrie-tgt-cache.png
+Evidence/Screenshots/12-Kerberos-Authentication/01-aubrie-tgt-cache.png
 
-Evidence/Screenshots/13-Kerberos-Authentication/02-kerberos-winrm-authentication.png
+Evidence/Screenshots/12-Kerberos-Authentication/02-kerberos-winrm-authentication.png
 
 ### Arly Petronille — Kerberos Authentication
 
@@ -1058,80 +1057,66 @@ After obtaining Arly Petronille's TGT through PKINIT, I repeated the Kerberos au
 
 #### 1. Inspecting Arly's TGT
 
-I used klist to inspect the ticket stored in Arly's credential cache:
-```
+I used `klist` to inspect the ticket stored in Arly's credential cache:
+
+```bash
 klist
 ```
-This displayed the Kerberos ticket information associated with Arly's account.
-
-#### 2. Selecting Arly's Credential Cache
-
-I selected Arly's cache using the KRB5CCNAME environment Arly Petronille — Kerberos Authentication
-
-After obtaining Arly Petronille's TGT through PKINIT, I repeated the Kerberos authentication process using her credential cache.
-
-#### 1. Inspecting Arly's TGT
-
-I used klist to inspect the ticket stored in Arly's credential cache:
-
-klist
 
 This displayed the Kerberos ticket information associated with Arly's account.
 
 #### 2. Selecting Arly's Credential Cache
 
-I selected Arly's cache usinvariable:
-```
+I selected Arly's cache using the KRB5CCNAME environment variable:
+
+```bash
 export KRB5CCNAME=./arly.ccache
 ```
+
 This instructed Kerberos-aware applications to use Arly's credential cache instead of Aubrie's.
 
 #### 3. Authenticating through Evil-WinRM
 
 I initiated a Kerberos-authenticated Evil-WinRM session:
-```
+
+```bash
 evil-winrm -i WIN-Q659KV937IK.lab.local -r LAB.LOCAL
 ```
+
 The connection succeeded, establishing a remote PowerShell session as Arly Petronille without entering her plaintext password.
 
 #### 4. Verifying the Authenticated Account
 
 After connecting, I verified the account and inspected its security context:
 
+```powershell
 whoami
 hostname
 whoami /groups
 whoami /priv
+```
 
-#### Command explanation:
+#### Command explanations
 
-whoami – Displays the currently authenticated account.
-
-hostname – Displays the name of the connected computer.
-
-whoami /groups – Displays the security groups associated with the current logon token.
-
-whoami /priv – Displays the privileges assigned to the current logon token.
+- `whoami` — Displays the currently authenticated account.
+- `hostname` — Displays the name of the connected computer.
+- `whoami /groups` — Displays the security groups associated with the current logon token.
+- `whoami /priv` — Displays the privileges assigned to the current logon token.
 
 #### Findings
 
-Successfully obtained and inspected Arly Petronille's TGT.
-
-Successfully authenticated to Evil-WinRM using Arly's Kerberos credential cache.
-
-Verified Arly's authenticated identity.
-
-Inspected Arly's group memberships and assigned privileges.
+- Successfully obtained and inspected Arly Petronille's TGT.
+- Successfully authenticated to Evil-WinRM using Arly's Kerberos credential cache.
+- Verified Arly's authenticated identity.
+- Inspected Arly's group memberships and assigned privileges.
 
 #### Evidence
 
 #### Screenshots:
 
-Evidence/Screenshots/12-Kerberos-Authentication/03-arly-tgt-cache.png
-
-Evidence/Screenshots/12-Kerberos-Authentication/04-arly-kerberos-authentication.png
-
-Evidence/Screenshots/12-Kerberos-Authentication/05-arly-groups-and-privileges.png
+- `Evidence/Screenshots/12-Kerberos-Authentication/03-arly-tgt-cache.png`
+- `Evidence/Screenshots/12-Kerberos-Authentication/04-arly-kerberos-authentication.png`
+- `Evidence/Screenshots/12-Kerberos-Authentication/05-arly-groups-and-privileges.png`
 
 ### 5.13 Pass-the-Hash
 
@@ -1203,10 +1188,9 @@ This can allow unauthorized remote access and potential privilege escalation, de
 
 #### Screenshots:
 
-Evidence/Screenshots/14-Pass-the-Hash/01-aubrie-pth-authentication.png
-Investigate unexpected authentication attempts across systems.
+Evidence/Screenshots/13-Pass-the-Hash/01-aubrie-pth-authentication.png
 
-### 5.13 Active Directory Group Membership Modification
+### 5.14 Active Directory Group Membership Modification
 
 #### Objective
 
