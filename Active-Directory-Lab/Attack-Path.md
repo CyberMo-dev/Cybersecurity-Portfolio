@@ -1309,6 +1309,86 @@ Evidence/Screenshots/14-Group-Membership-Modification/01-net-rpc-group-addmem.pn
 
 Evidence/Screenshots/14-Group-Membership-Modification/02-arly-membership-verified.png
 
+### 5.15 WriteOwner — Office Admin Ownership Modification
+
+#### Objective
+Exploit the identified WriteOwner permission to take ownership of the Office Admin group, allowing further modification of its access-control permissions.
+
+#### Tools Used
+- BloodHound
+- Impacket owneredit.py
+- Kali Linux
+
+#### Methodology
+
+During BloodHound analysis, I identified a WriteOwner relationship involving the Office Admin group. This permission allows an account to modify the ownership of an Active Directory object.
+
+I used Impacket's owneredit.py to change the owner of the Office Admin group to Arly Petronille.
+
+#### 1. Modifying the Group Owner
+
+The following command was executed:
+
+```bash
+owneredit.py -action write -new-owner arly.petronille -target 'office admin' -k -no-pass -dc-host WIN-Q659KV937IK.lab.local lab.local/arly.petronille -dc-ip 192.168.1.204
+```
+
+#### Command explanation:
+- -action write: Changes the ownership of the target object.
+- -new-owner arly.petronille: Specifies Arly Petronille as the new owner.
+- -target 'office admin': Specifies the target Active Directory group.
+- -k: Uses Kerberos authentication.
+- -no-pass: Prevents password prompting.
+- -dc-host WIN-Q659KV937IK.lab.local: Specifies the Domain Controller hostname.
+- lab.local/arly.petronille: Specifies the domain and account used for authentication.
+- -dc-ip 192.168.1.204: Specifies the Domain Controller IP address.
+
+#### 2. Verifying the Ownership Modification
+
+The command output displayed the previous owner information:
+
+```text
+[*] Current owner information below
+[*] SID: S-1-5-21-3268813065-2088080013-3561977546-512
+[*] sAMAccountName: Domain Admins
+[*] distinguishedName: CN=Domain Admins,CN=Users,DC=lab,DC=local
+```
+
+The following confirmation indicated that the ownership modification succeeded:
+
+```text
+OwnerSid modified successfully!
+```
+
+#### Findings
+- Identified a WriteOwner permission affecting the Office Admin group.
+- Successfully changed the group's ownership.
+- Assigned ownership to Arly Petronille.
+- Confirmed the successful modification through Impacket's command output.
+
+#### Security Impact
+
+Excessive WriteOwner permissions can allow unauthorized users to take ownership of Active Directory objects.
+
+An attacker who becomes the owner of a security-sensitive group may be able to modify its DACL and potentially grant themselves additional permissions. This can create a privilege-escalation path when the group has access to sensitive resources or privileges.
+
+#### Remediation
+- Review and restrict WriteOwner permissions on sensitive Active Directory objects.
+- Apply the principle of least privilege.
+- Regularly audit object ownership and access-control permissions.
+- Monitor unexpected ownership changes.
+- Investigate unauthorized modifications to group DACLs.
+
+#### Evidence
+
+#### Command Output:
+
+Evidence/Command-Output/08-office-admin-owner-modification.txt
+
+#### Screenshots:
+
+Evidence/Screenshots/15-WriteOwner/01-office-admin-owner-modification.png
+
 ### 5.16 DCSync
 
 #### Objective
@@ -1317,17 +1397,7 @@ Escalate privileges by exploiting ownership and DACL permissions on the Office A
 
 #### Methodology
 
-#### 1. Obtaining Ownership of Office Admin**
-
-Arly Petronille was made the owner of the Office Admin group through the WriteOwner exploitation documented in the previous section.
-
-The ownership modification was performed using:
-
-```bash
-impacket-owneredit -action write -new-owner arly.petronille -target "Office Admin" -dc-ip 192.168.1.204 lab.local/arly.petronille
-```
-
-#### 2. Modifying the Group DACL
+#### 1. Modifying the Group DACL
 
 After obtaining ownership, I used Impacket's `dacledit.py` to grant Arly the Self-Membership permission on the Office Admin group.
 
@@ -1350,7 +1420,7 @@ impacket-dacledit -action read -k -no-pass -dc-ip 192.168.1.204 lab.local/arly.p
 
 The output showed an object-specific ACE granting Arly `ReadProperty` and `WriteProperty` on the Self-Membership attribute.
 
-#### 3. Adding Arly to Office Admin**
+#### 2. Adding Arly to Office Admin
 
 I used BloodyAD with Arly's NT hash to modify the group's membership:
 
@@ -1364,7 +1434,7 @@ The membership change was verified on the Domain Controller:
 Get-ADGroupMember -Identity "Office Admin"
 ```
 
-#### 4. Obtaining a Fresh Kerberos TGT**
+#### 3. Obtaining a Fresh Kerberos TGT
 
 After the membership modification, I destroyed the previous Kerberos ticket cache:
 
@@ -1390,7 +1460,7 @@ Verify the ticket:
 klist
 ```
 
-#### 5. Performing DCSync
+#### 4. Performing DCSync
 
 Finally, I used Impacket's `secretsdump.py` to request the `krbtgt` account's secrets through the DRSUAPI replication interface.
 
@@ -1426,10 +1496,10 @@ Compromise of the krbtgt account's secret material can enable Golden Ticket atta
 
 #### Evidence
 
-- `Evidence/Command-Output/08-office-admin-owner-modification.txt`
-- `Evidence/Command-Output/09-dcsync-krbtgt.txt`
-- `Evidence/Screenshots/15-WriteOwner/01-office-admin-owner-modification.png`
-- `Evidence/Screenshots/16-DCSync/01-dcsync-krbtgt.png`
+- Evidence/Command-Output/08-office-admin-owner-modification.txt
+- Evidence/Command-Output/09-dcsync-krbtgt.txt
+- Evidence/Screenshots/15-WriteOwner/01-office-admin-owner-modification.png
+- Evidence/Screenshots/16-DCSync/01-dcsync-krbtgt.png
 
 ## 6. Conclusion
 
