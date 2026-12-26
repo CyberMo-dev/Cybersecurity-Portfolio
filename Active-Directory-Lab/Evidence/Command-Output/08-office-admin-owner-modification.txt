@@ -1,0 +1,6 @@
+Current owner:
+SID: S-1-5-21-3268813065-2088080013-3561977546-512
+sAMAccountName: Domain Admins
+
+Result:
+OwnerSid modified successfully!

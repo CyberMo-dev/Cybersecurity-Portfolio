@@ -1,0 +1,15 @@
+
+Impacket v0.13.1
+
+[*] Dumping Domain Credentials (domain\uid:rid:lmhash:nthash)
+[*] Using the DRSUAPI method to get NTDS.DIT secrets
+
+krbtgt:502:[REDACTED_LM_HASH]:[REDACTED_NT_HASH]:::
+
+[*] Kerberos keys grabbed
+
+krbtgt:aes256-cts-hmac-sha1-96:[REDACTED]
+krbtgt:aes128-cts-hmac-sha1-96:[REDACTED]
+krbtgt:des-cbc-md5:[REDACTED]
+
+[*] Cleaning up...
