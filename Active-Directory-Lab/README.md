@@ -20,15 +20,19 @@ The goal is to understand common Active Directory vulnerabilities, how attackers
 
 | Attack | Status |
 |---|---|
+| Network Enumeration | Completed |  
 | LDAP Enumeration | Completed |
 | Password Spraying | Completed |
 | AS-REP Roasting | Completed |
 | Kerberoasting | Completed |
+| BloodHound Analysis | Completed |
 | ACL / ACE Abuse | In Progress |
 | Shadow Credentials | Completed |
 | Kerberos Authentication | Completed |
 | Pass-The-Hash | Completed |
-| DCSync | Identified—Not Exploited |
+| Write-Owner | Completed |
+| DCSync | Completed |
+| Golden Ticket | Completed |
 | Remediation | Not Started |
 
 ## Documentation
