@@ -26,7 +26,7 @@ The goal is to understand common Active Directory vulnerabilities, how attackers
 | AS-REP Roasting | Completed |
 | Kerberoasting | Completed |
 | BloodHound Analysis | Completed |
-| ACL / ACE Abuse | In Progress |
+| ACL / ACE Abuse | Completed |
 | Shadow Credentials | Completed |
 | Kerberos Authentication | Completed |
 | Pass-The-Hash | Completed |
